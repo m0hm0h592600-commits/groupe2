@@ -1,0 +1,39 @@
+{
+  "rules": {
+    "admins": {
+      "$u": {
+        ".read": "auth != null && auth.uid === $u"
+      }
+    },
+    "membres": {
+      ".read": "auth != null && root.child('admins/' + auth.uid).val() === true",
+      "$u": {
+        ".read": "auth != null && auth.uid === $u",
+        ".write": "auth != null && (root.child('admins/' + auth.uid).val() === true || (auth.uid === $u && !data.exists() && newData.child('ok').val() === false))"
+      }
+    },
+    "data": {
+      ".read": "auth != null && (root.child('admins/' + auth.uid).val() === true || root.child('membres/' + auth.uid + '/ok').val() === true)",
+      ".write": "auth != null && (root.child('admins/' + auth.uid).val() === true || root.child('membres/' + auth.uid + '/ok').val() === true)"
+    },
+    "ventes": {
+      ".read": "auth != null && root.child('admins/' + auth.uid).val() === true",
+      ".write": "auth != null && root.child('admins/' + auth.uid).val() === true",
+      "$u": {
+        ".read": "auth != null && auth.uid === $u",
+        "$id": {
+          ".write": "auth != null && auth.uid === $u && root.child('membres/' + auth.uid + '/ok').val() === true && !data.exists() && newData.child('statut').val() === 'attente' || auth != null && root.child('admins/' + auth.uid).val() === true",
+          ".validate": "newData.child('montant').isNumber() && newData.child('montant').val() > 0"
+        }
+      }
+    },
+    "famille": {
+      ".read": "auth != null",
+      ".write": "auth != null"
+    },
+    "groupe2": {
+      ".read": "auth != null",
+      ".write": "auth != null"
+    }
+  }
+}
